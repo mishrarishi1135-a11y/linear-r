@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regressio AI | Linear Regression Automation</title>
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --secondary: #a855f7;
+            --background: #020617;
+            --surface: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.15) 0%, transparent 50%);
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            text-align: center;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 968px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        textarea {
+            width: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(99, 102, 241, 0.4);
+        }
+
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        canvas {
+            max-height: 450px;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .prediction-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 1rem;
+            text-align: center;
+        }
+
+        .prediction-result {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--success);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Regressio AI</h1>
+            <p class="subtitle">Automated Mathematical Linear Regression & Prediction</p>
+        </header>
+
+        <div class="grid">
+            <div class="sidebar">
+                <div class="card">
+                    <h2><i data-lucide="database"></i> Data Input</h2>
+
+                    <div class="drop-zone" id="dropZone">
+                        <i data-lucide="upload-cloud"
+                            style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <p>Drop CSV file here or click to upload</p>
+                        <input type="file" id="fileInput" hidden accept=".csv">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Manual Entry (X, Y per line)</label>
+                        <textarea id="manualData" rows="8" placeholder="1, 10&#10;2, 20&#10;3, 25&#10;4, 40"></textarea>
+                    </div>
+
+                    <button class="btn" id="calculateBtn">
+                        <i data-lucide="play"></i> Run Automation
+                    </button>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2><i data-lucide="zap"></i> Predict</h2>
+                    <div class="input-group">
+                        <label>Enter X Value</label>
+                        <input type="number" id="predictX" placeholder="Value to predict...">
+                    </div>
+                    <div class="prediction-box">
+                        <div class="stat-label">Predicted Y</div>
+                        <div class="prediction-result" id="predictionValue">---</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="card">
+                    <h2><i data-lucide="trending-up"></i> Visualization</h2>
+                    <div style="position: relative; width: 100%;">
+                        <canvas id="regressionChart"></canvas>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Slope (m)</div>
+                            <div class="stat-value" id="slopeValue">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Intercept (b)</div>
+                            <div class="stat-value" id="interceptValue">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">R-Squared (R²)</div>
+                            <div class="stat-value" id="r2Value">0.00</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Data Points</div>
+                            <div class="stat-value" id="pointCount">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2><i data-lucide="info"></i> Regression Equation</h2>
+                    <p id="equationDisplay"
+                        style="font-size: 1.5rem; font-weight: 600; text-align: center; color: var(--text-muted);">
+                        y = <span style="color: var(--primary);">m</span>x + <span
+                            style="color: var(--secondary);">b</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Regressio AI - Core Logic
+         */
+        class LinearRegression {
+            constructor() {
+                this.data = [];
+                this.m = 0;
+                this.b = 0;
+                this.r2 = 0;
+                this.chart = null;
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.initChart();
+                document.getElementById('manualData').value = "1, 2.4\n2, 3.5\n3, 5.1\n4, 6.8\n5, 8.2";
+                this.calculate();
+                lucide.createIcons();
+            }
+
+            setupEventListeners() {
+                document.getElementById('calculateBtn').addEventListener('click', () => this.calculate());
+                document.getElementById('predictX').addEventListener('input', (e) => this.predict(e.target.value));
+
+                const dropZone = document.getElementById('dropZone');
+                const fileInput = document.getElementById('fileInput');
+
+                dropZone.onclick = () => fileInput.click();
+                fileInput.onchange = (e) => this.handleFileUpload(e.target.files[0]);
+
+                dropZone.ondragover = (e) => { e.preventDefault(); dropZone.classList.add('dragover'); };
+                dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+                dropZone.ondrop = (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('dragover');
+                    if (e.dataTransfer.files.length) this.handleFileUpload(e.dataTransfer.files[0]);
+                };
+            }
+
+            handleFileUpload(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('manualData').value = e.target.result;
+                    this.calculate();
+                };
+                reader.readAsText(file);
+            }
+
+            parseData() {
+                const text = document.getElementById('manualData').value;
+                const lines = text.trim().split('\n');
+                this.data = [];
+                lines.forEach(line => {
+                    const parts = line.split(/[,\s\t]+/).filter(p => p.trim() !== '');
+                    if (parts.length >= 2) {
+                        const x = parseFloat(parts[0]), y = parseFloat(parts[1]);
+                        if (!isNaN(x) && !isNaN(y)) this.data.push({ x, y });
+                    }
+                });
+                this.data.sort((a, b) => a.x - b.x);
+            }
+
+            calculate() {
+                this.parseData();
+                if (this.data.length < 2) return;
+
+                const n = this.data.length;
+                let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0, sumY2 = 0;
+                for (const point of this.data) {
+                    sumX += point.x; sumY += point.y;
+                    sumXY += point.x * point.y; sumX2 += point.x * point.x;
+                    sumY2 += point.y * point.y;
+                }
+
+                const denominator = (n * sumX2 - sumX * sumX);
+                this.m = denominator === 0 ? 0 : (n * sumXY - sumX * sumY) / denominator;
+                this.b = (sumY - this.m * sumX) / n;
+
+                const ssTot = sumY2 - (sumY * sumY) / n;
+                const ssRes = this.data.reduce((acc, p) => acc + Math.pow(p.y - (this.m * p.x + this.b), 2), 0);
+                this.r2 = ssTot === 0 ? 1 : 1 - (ssRes / ssTot);
+
+                this.updateUI();
+            }
+
+            updateUI() {
+                document.getElementById('slopeValue').textContent = this.m.toFixed(4);
+                document.getElementById('interceptValue').textContent = this.b.toFixed(4);
+                document.getElementById('r2Value').textContent = this.r2.toFixed(4);
+                document.getElementById('pointCount').textContent = this.data.length;
+
+                const sign = this.b >= 0 ? '+' : '-';
+                document.getElementById('equationDisplay').innerHTML =
+                    `y = <span style="color: var(--primary);">${this.m.toFixed(2)}</span>x ${sign} <span style="color: var(--secondary);">${Math.abs(this.b).toFixed(2)}</span>`;
+
+                this.updateChart();
+                this.predict(document.getElementById('predictX').value);
+            }
+
+            predict(xValue) {
+                const x = parseFloat(xValue);
+                const resultEl = document.getElementById('predictionValue');
+                if (isNaN(x)) { resultEl.textContent = "---"; return; }
+                resultEl.textContent = (this.m * x + this.b).toFixed(4);
+            }
+
+            initChart() {
+                const ctx = document.getElementById('regressionChart').getContext('2d');
+                this.chart = new Chart(ctx, {
+                    type: 'scatter',
+                    data: {
+                        datasets: [
+                            {
+                                label: 'Data Points',
+                                data: [],
+                                backgroundColor: 'rgba(99, 102, 241, 0.6)',
+                                borderColor: '#6366f1',
+                                borderWidth: 1,
+                                pointRadius: 6
+                            },
+                            {
+                                label: 'Regression Line',
+                                data: [],
+                                type: 'line',
+                                borderColor: '#a855f7',
+                                borderWidth: 3,
+                                fill: false,
+                                pointRadius: 0,
+                                tension: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                            y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                        },
+                        plugins: { legend: { labels: { color: '#f8fafc' } } }
+                    }
+                });
+            }
+
+            updateChart() {
+                if (!this.chart) return;
+                this.chart.data.datasets[0].data = this.data;
+                if (this.data.length > 0) {
+                    const minX = Math.min(...this.data.map(p => p.x)), maxX = Math.max(...this.data.map(p => p.x));
+                    const padding = (maxX - minX) * 0.1 || 1;
+                    this.chart.data.datasets[1].data = [
+                        { x: minX - padding, y: this.m * (minX - padding) + this.b },
+                        { x: maxX + padding, y: this.m * (maxX + padding) + this.b }
+                    ];
+                }
+                this.chart.update();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => { new LinearRegression(); });
+    </script>
+</body>
+
+</html>
